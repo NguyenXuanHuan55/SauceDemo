@@ -41,7 +41,7 @@ final class DriverFactory {
 
     private static <T extends ChromiumOptions<T>> T withCommonSettings(T options, Path downloadFolder) {
         Map<String, Object> preferences = new HashMap<>();
-        // The password of the shop is on every list of leaked passwords: without these the browser covers the page with a warning
+        // Test passwords are often on the lists of leaked passwords: without these the browser covers the page with a warning
         preferences.put("credentials_enable_service", false);
         preferences.put("profile.password_manager_enabled", false);
         preferences.put("profile.password_manager_leak_detection", false);
@@ -50,7 +50,7 @@ final class DriverFactory {
         preferences.put("plugins.always_open_pdf_externally", true);
         options.setExperimentalOption("prefs", preferences);
 
-        options.addArguments("--lang=en-US", "--window-size=1920,1080", "--disable-search-engine-choice-screen");
+        options.addArguments("--lang=" + GlobalConstants.BROWSER_LANGUAGE, "--window-size=1920,1080", "--disable-search-engine-choice-screen");
         if (GlobalConstants.HEADLESS) {
             options.addArguments("--headless=new");
         }
@@ -59,7 +59,7 @@ final class DriverFactory {
 
     private static FirefoxOptions firefoxOptions(Path downloadFolder) {
         FirefoxOptions options = new FirefoxOptions();
-        options.addPreference("intl.accept_languages", "en-US");
+        options.addPreference("intl.accept_languages", GlobalConstants.BROWSER_LANGUAGE);
         options.addPreference("signon.rememberSignons", false);
         options.addPreference("browser.download.folderList", 2);
         options.addPreference("browser.download.dir", downloadFolder.toString());

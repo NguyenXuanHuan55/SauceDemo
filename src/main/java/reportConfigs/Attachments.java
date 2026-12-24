@@ -24,11 +24,14 @@ public final class Attachments {
             return;
         }
         try {
-            byte[] picture = ((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES);
-            Allure.addAttachment(name, "image/png", new ByteArrayInputStream(picture), ".png");
+            picture(((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES), name);
         } catch (WebDriverException e) {
             // A missing picture must not hide the failure it was taken for
             LOG.warn("No screenshot '{}': {}", name, e.getMessage());
         }
+    }
+
+    public static void picture(byte[] png, String name) {
+        Allure.addAttachment(name, "image/png", new ByteArrayInputStream(png), ".png");
     }
 }

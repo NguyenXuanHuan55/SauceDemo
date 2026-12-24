@@ -1,4 +1,4 @@
 [
-  { "name": "Wrong behaviour of the shop", "matchedStatuses": ["failed"] },
+  { "name": "Wrong behaviour of the application", "matchedStatuses": ["failed"] },
   { "name": "Test or environment problem", "matchedStatuses": ["broken"] }
 ]

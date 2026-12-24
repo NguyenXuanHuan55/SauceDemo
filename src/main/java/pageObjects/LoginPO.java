@@ -20,6 +20,13 @@ public class LoginPO extends SauceBasePage {
         click(LoginPUI.LOGIN_BUTTON);
     }
 
+    @Step("Log in as \"{account}\" with the Enter key")
+    public void logInWithEnter(Account account) {
+        type(account.username(), LoginPUI.USERNAME);
+        type(account.password(), LoginPUI.PASSWORD);
+        pressEnter(LoginPUI.PASSWORD);
+    }
+
     @Step("Type the password")
     public void typePassword(String password) {
         type(password, LoginPUI.PASSWORD);

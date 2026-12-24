@@ -6,12 +6,15 @@ import java.util.function.Function;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.openqa.selenium.Alert;
 import org.openqa.selenium.By;
 import org.openqa.selenium.ElementClickInterceptedException;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.Rectangle;
 import org.openqa.selenium.StaleElementReferenceException;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -19,7 +22,8 @@ import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 /**
- * The generic Selenium actions, each with its own explicit wait. It knows nothing about the shop: that is in the page objects.
+ * The generic Selenium actions, each with its own explicit wait. It knows nothing about the
+ * application: that is in the page objects.
  *
  * <p>A locator is a string of a page UI class: XPath when it starts with "/" or "(", CSS otherwise. A "%s" in it is filled with
  * the arguments given after the locator.
@@ -53,6 +57,24 @@ public abstract class BasePage {
         driver.get(GlobalConstants.BASE_URL + path);
     }
 
+    /** Whether a part of the page is out of the screen on the right, so that the user has to scroll sideways. */
+    public boolean isWiderThanScreen() {
+        return (Boolean) ((JavascriptExecutor) driver)
+                .executeScript("const page = document.documentElement; return page.scrollWidth > page.clientWidth");
+    }
+
+    /** Closes the message box of the browser and returns its text, an empty text when none opens. */
+    protected String closeAlert() {
+        try {
+            Alert alert = newWait(GlobalConstants.SHORT_TIMEOUT).until(ExpectedConditions.alertIsPresent());
+            String message = alert.getText();
+            alert.accept();
+            return message;
+        } catch (TimeoutException e) {
+            return "";
+        }
+    }
+
     protected void waitForPath(String path) {
         waitUntil(d -> currentPath().equals(path), "the address to be " + path);
     }
@@ -81,6 +103,11 @@ public abstract class BasePage {
         LOG.debug("Type {} characters in {}", text.length(), locator);
         field.clear();
         field.sendKeys(text);
+    }
+
+    protected void pressEnter(String locator, Object... args) {
+        LOG.debug("Press Enter in {}", locator);
+        visible(locator, args).sendKeys(Keys.ENTER);
     }
 
     protected void selectByText(String optionText, String locator, Object... args) {
@@ -128,6 +155,16 @@ public abstract class BasePage {
         try {
             return driver.findElement(by(locator, args)).isDisplayed();
         } catch (NoSuchElementException | StaleElementReferenceException e) {
+            return false;
+        }
+    }
+
+    /** Whether the element comes on screen within a short time. */
+    protected boolean appears(String locator, Object... args) {
+        try {
+            newWait(GlobalConstants.SHORT_TIMEOUT).until(ExpectedConditions.visibilityOfElementLocated(by(locator, args)));
+            return true;
+        } catch (TimeoutException e) {
             return false;
         }
     }
