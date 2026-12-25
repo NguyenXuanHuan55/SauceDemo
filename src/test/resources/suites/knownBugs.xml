@@ -1,0 +1,14 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- Tests of the bugs in docs/bugs: they assert the right behaviour, so they fail until the bug is fixed -->
+<suite name="SauceDemo - Known bugs" parallel="classes" thread-count="4">
+    <listeners>
+        <listener class-name="commons.MethodListener"/>
+        <listener class-name="reportConfigs.TestLogListener"/>
+        <listener class-name="reportConfigs.AllureListener"/>
+    </listeners>
+
+    <test name="Known bugs">
+        <groups><run><include name="knownBug"/></run></groups>
+        <packages><package name="saucedemo.function.*"/></packages>
+    </test>
+</suite>
