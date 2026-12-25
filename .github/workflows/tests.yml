@@ -38,9 +38,10 @@ jobs:
 
       - name: Smoke tests on Chrome, Edge and Firefox
         if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
-        run: >
-          bash mvnw -B test -Dheadless=true -Dsuite=src/test/resources/suites/cross-browser.xml
-          -Dallure.results.directory=target/allure-cross-browser
+        # Without the first line Edge stops at once: Ubuntu forbids the user namespaces its sandbox needs
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          bash mvnw -B test -Dheadless=true -Dsuite=src/test/resources/suites/cross-browser.xml -Dallure.results.directory=target/allure-cross-browser
 
       # These tests fail as long as their bug is open, so their result does not count
       - name: Known bugs
