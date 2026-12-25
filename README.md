@@ -4,8 +4,6 @@ UI test automation of [Sauce Demo](https://www.saucedemo.com), a public online s
 
 **Built with** Java 21, Selenium 4, TestNG, Maven, Allure, Log4j 2, Jackson.
 
-**Work in progress.** The features covered so far are in [docs/test-cases](docs/test-cases), one page each.
-
 ## Run it
 
 A JDK 21 or newer and a browser are enough: the Maven wrapper gets Maven, Selenium gets the driver. On Windows use `mvnw.cmd`.
