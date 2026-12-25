@@ -1,0 +1,14 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- Menu function tests, without the known bugs -->
+<suite name="SauceDemo - Menu" parallel="classes" thread-count="2">
+    <listeners>
+        <listener class-name="commons.MethodListener"/>
+        <listener class-name="reportConfigs.TestLogListener"/>
+        <listener class-name="reportConfigs.AllureListener"/>
+    </listeners>
+
+    <test name="Menu">
+        <groups><run><exclude name="knownBug"/></run></groups>
+        <packages><package name="saucedemo.function.menu"/></packages>
+    </test>
+</suite>
