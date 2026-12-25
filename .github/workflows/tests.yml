@@ -1,0 +1,82 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 18 * * *" # 01:17 in Vietnam
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ALLURE_VERSION: 2.39.0
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Source rules
+        run: bash mvnw -B clean test -Dsuite=src/test/resources/suites/ci/unit.xml -Dallure.results.directory=target/allure-unit
+
+      - name: Regression on Chrome
+        run: bash mvnw -B test -Dheadless=true -Dallure.results.directory=target/allure-regression
+
+      - name: Smoke tests on Chrome, Edge and Firefox
+        if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+        run: >
+          bash mvnw -B test -Dheadless=true -Dsuite=src/test/resources/suites/cross-browser.xml
+          -Dallure.results.directory=target/allure-cross-browser
+
+      # These tests fail as long as their bug is open, so their result does not count
+      - name: Known bugs
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: >
+          bash mvnw -B test -Dheadless=true -Dsuite=src/test/resources/suites/knownBugs.xml
+          -Dallure.results.directory=target/allure-known-bugs
+
+      - name: Allure reports
+        if: ${{ !cancelled() }}
+        run: |
+          curl -sSfL -o allure.zip "https://repo.maven.apache.org/maven2/io/qameta/allure/allure-commandline/$ALLURE_VERSION/allure-commandline-$ALLURE_VERSION.zip"
+          unzip -q allure.zip
+          ALLURE="allure-$ALLURE_VERSION/bin/allure"
+          results="target/allure-regression"
+          if [ -d target/allure-cross-browser ]; then results="$results target/allure-cross-browser"; fi
+          "$ALLURE" generate $results -o site
+          "$ALLURE" generate target/allure-known-bugs -o site/known-bugs
+
+      - uses: actions/upload-pages-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          path: site
+
+  # Needs Settings > Pages > Source: GitHub Actions
+  report:
+    needs: tests
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

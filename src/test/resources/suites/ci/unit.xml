@@ -1,0 +1,13 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- Rules of the project itself, no browser, a few seconds -->
+<suite name="SauceDemo - Source rules">
+    <listeners>
+        <listener class-name="commons.MethodListener"/>
+        <listener class-name="reportConfigs.TestLogListener"/>
+        <listener class-name="reportConfigs.AllureListener"/>
+    </listeners>
+
+    <test name="Source rules">
+        <classes><class name="saucedemo.ci.SourceRulesTest"/></classes>
+    </test>
+</suite>
