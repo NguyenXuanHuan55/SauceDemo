@@ -4,7 +4,7 @@ UI test automation of [Sauce Demo](https://www.saucedemo.com), a public online s
 
 **Built with** Java 21, Selenium 4, TestNG, Maven, Allure, Log4j 2, Jackson.
 
-**Work in progress.** The login is covered: [11 test cases](docs/test-cases/login.md). The products, the cart and the checkout come next.
+**Work in progress.** The features covered so far are in [docs/test-cases](docs/test-cases), one page each.
 
 ## Run it
 
